@@ -2,11 +2,11 @@ use std::{env, path::Path};
 
 use anyhow::{Result, bail};
 use hidapi::HidApi;
-use keystone::{device, discovery};
+use keyflux::{device, discovery};
 
 fn main() {
     if let Err(error) = run() {
-        eprintln!("Keystone: {error:#}");
+        eprintln!("Keyflux: {error:#}");
         std::process::exit(1);
     }
 }
@@ -29,11 +29,11 @@ fn run() -> Result<()> {
         }
         [] => {
             println!(
-                "Keystone HID diagnostics\n\n  inspect [--descriptors]\n  probe-wired\n  probe-receiver\n  backup-wired <new-file.json>"
+                "Keyflux HID diagnostics\n\n  inspect [--descriptors]\n  probe-wired\n  probe-receiver\n  backup-wired <new-file.json>"
             );
             Ok(())
         }
-        _ => bail!("Unknown command. Run keystone for usage."),
+        _ => bail!("Unknown command. Run keyflux for usage."),
     }
 }
 

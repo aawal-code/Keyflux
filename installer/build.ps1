@@ -16,7 +16,7 @@ try {
     try {
         $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = "$originalRustFlags -C target-feature=+crt-static".Trim()
         cargo build --locked --release --target $targetTriple
-        if ($LASTEXITCODE -ne 0) { throw 'Keystone build failed.' }
+        if ($LASTEXITCODE -ne 0) { throw 'Keyflux build failed.' }
     }
     finally {
         $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = $originalRustFlags
@@ -58,7 +58,7 @@ try {
             Set-Content -LiteralPath (Join-Path $destination 'package.txt') -Encoding UTF8
     }
 
-    & $Compiler /Q (Join-Path $PSScriptRoot 'keystone.iss')
+    & $Compiler /Q (Join-Path $PSScriptRoot 'keyflux.iss')
     if ($LASTEXITCODE -ne 0) { throw 'Inno Setup build failed.' }
 }
 finally {

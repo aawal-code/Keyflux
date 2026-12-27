@@ -35,7 +35,7 @@ component TransportPanel inherits Rectangle {
 }
 
 export component DeviceWindow inherits Window {
-    title: "Keystone";
+    title: "Keyflux";
     preferred-width: 800px;
     preferred-height: 580px;
     min-width: 660px;
@@ -74,7 +74,7 @@ export component DeviceWindow inherits Window {
 
         HorizontalLayout {
             alignment: space-between;
-            Text { text: "Keystone"; color: root.accent; font-size: 18px; font-weight: 700; vertical-alignment: center; }
+            Text { text: "Keyflux"; color: root.accent; font-size: 18px; font-weight: 700; vertical-alignment: center; }
             HorizontalLayout {
                 spacing: 12px;
                 Button {
@@ -93,7 +93,7 @@ export component DeviceWindow inherits Window {
         if root.show-about: VerticalLayout {
             spacing: 8px;
             alignment: start;
-            Text { text: "About Keystone"; color: root.foreground; font-size: 28px; font-weight: 700; }
+            Text { text: "About Keyflux"; color: root.foreground; font-size: 28px; font-weight: 700; }
             Text { text: "Read-only diagnostics for the AULA F75"; color: root.muted; font-size: 15px; }
             AboutSlint {}
         }

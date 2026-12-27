@@ -1,19 +1,19 @@
 param(
-    [string]$Installer = (Join-Path $PSScriptRoot '../dist/Keystone-Diagnostics-0.1.0-x64.exe'),
+    [string]$Installer = (Join-Path $PSScriptRoot '../dist/Keyflux-Diagnostics-0.1.0-x64.exe'),
     [switch]$ProbeReceiver
 )
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
-$registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{65935D55-30EE-4C25-84FF-E79BF1F9669A}_is1'
+$registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{463E86F7-1F63-4A0F-825F-23190DDFE45E}_is1'
 if (Test-Path -LiteralPath $registry) {
-    throw 'A Keystone installation is already registered for this user.'
+    throw 'A Keyflux installation is already registered for this user.'
 }
 $package = (Resolve-Path -LiteralPath $Installer).Path
-$destination = Join-Path ([System.IO.Path]::GetTempPath()) "Keystone-test-$([Guid]::NewGuid())"
+$destination = Join-Path ([System.IO.Path]::GetTempPath()) "Keyflux-test-$([Guid]::NewGuid())"
 $uninstall = Join-Path $destination 'unins000.exe'
-$desktop = Join-Path $destination 'Keystone.exe'
-$diagnostics = Join-Path $destination 'keystone-diagnostics.exe'
+$desktop = Join-Path $destination 'Keyflux.exe'
+$diagnostics = Join-Path $destination 'keyflux-diagnostics.exe'
 
 try {
     $process = Start-Process -FilePath $package -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/DIR=""$destination""" -WindowStyle Hidden -Wait -PassThru

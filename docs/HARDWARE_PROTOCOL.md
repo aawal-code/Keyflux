@@ -7,7 +7,7 @@
 | Wired | `258A:010C` | `0x1100` | MI 1, collection 6, usage page `FF00`, usage `0001` | Feature `06`, 520 bytes. Input `06`, 8 bytes |
 | Receiver | `3554:FA09` | `0x3001` | MI 1, collection 1, usage page `FF02`, usage `0002` | Input/output `13`, 20 bytes each |
 
-Windows exposed eight wired and seven receiver top-level HID collections. Several wired vendor collections share the same usage. The collection with 6-byte feature report `05` is outside Keystone's allowlist. USB bcdDevice is a USB descriptor revision. A user-facing firmware version has not been verified.
+Windows exposed eight wired and seven receiver top-level HID collections. Several wired vendor collections share the same usage. The collection with 6-byte feature report `05` is outside Keyflux's allowlist. USB bcdDevice is a USB descriptor revision. A user-facing firmware version has not been verified.
 
 Wired read selectors use the eight-byte header `06 cmd target 00 01 00 lengthLo lengthHi` and zero padding. A feature GET follows the read selector. The response must echo the header. The attached board returned identity `03 00 00 00 00 CD`.
 

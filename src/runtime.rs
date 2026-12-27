@@ -8,7 +8,7 @@ use anyhow::{Context, Result};
 
 pub fn app_data() -> Result<PathBuf> {
     let parent = env::var_os("LOCALAPPDATA").context("Local AppData is unavailable")?;
-    Ok(PathBuf::from(parent).join("Keystone"))
+    Ok(PathBuf::from(parent).join("Keyflux"))
 }
 
 pub enum Lease {

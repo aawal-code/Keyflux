@@ -1,0 +1,15 @@
+name: Feature request
+description: Describe a workflow Keyflux should support.
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Use case
+      description: Describe what you want to do and the result you expect.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Connection and hardware requirements
+      description: Include relevant keyboard variants, connection modes, or Windows integrations.

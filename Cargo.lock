@@ -2116,7 +2116,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "keystone"
+name = "keyflux"
 version = "0.1.0"
 dependencies = [
  "anyhow",

@@ -1,10 +1,10 @@
 # Third-party notices
 
-Keystone's protocol code was written from published interface behavior. The references and their provenance are listed in [the hardware protocol notes](HARDWARE_PROTOCOL.md).
+Keyflux's protocol code was written from published interface behavior. The references and their provenance are listed in [the hardware protocol notes](HARDWARE_PROTOCOL.md).
 
-The desktop uses Slint under its Royalty-Free License 2.0, with attribution in **About**. HIDAPI uses the upstream BSD-3-Clause option. Runtime dependency license files are included with the installer. [Slint license](https://github.com/slint-ui/slint/blob/master/LICENSES/LicenseRef-Slint-Royalty-free-2.0.md), [HIDAPI license](https://github.com/libusb/hidapi/blob/master/LICENSE-bsd.txt)
+Keyflux's own code is [MIT](../LICENSE). The desktop uses Slint under its Royalty-Free License 2.0, with attribution in **About**. This is a separate license for Slint. The Rust `hidapi` crate uses MIT and this build selects its Windows-native Rust backend. Runtime dependency license files are included with the installer. [Slint license](https://github.com/slint-ui/slint/blob/master/LICENSES/LicenseRef-Slint-Royalty-free-2.0.md), [Rust hidapi](https://github.com/ruabmbua/hidapi-rs)
 
-The installer is built using Inno Setup. [Inno Setup license](https://jrsoftware.org/files/is/license.txt)
+The installer is built using Inno Setup. Use a compiler license appropriate to your distribution. [Inno Setup license](https://jrsoftware.org/files/is/license.txt)
 
 The Cargo archives for the following dependencies omit their upstream license files. The packaging script adds the corresponding license text from the upstream repositories.
 

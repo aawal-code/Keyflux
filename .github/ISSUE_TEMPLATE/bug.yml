@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a reproducible Keyflux defect.
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Keyflux version or commit, Windows build, and connection mode
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps and expected result
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Actual result
+      description: Share redacted logs. Keep backups, raw captures, and personal paths private.
+    validations:
+      required: true

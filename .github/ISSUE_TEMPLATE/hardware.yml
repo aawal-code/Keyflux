@@ -1,0 +1,23 @@
+name: Hardware compatibility
+description: Report how a standard AULA F75 variant behaves with Keyflux.
+body:
+  - type: input
+    id: variant
+    attributes:
+      label: Keyboard variant and connection mode
+    validations:
+      required: true
+  - type: textarea
+    id: discovery
+    attributes:
+      label: HID evidence
+      description: Share VID/PID, USB revision and relevant report metadata. Omit device paths, serials, captures and configuration backups.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Observed behavior
+      description: Include the Keyflux version and the exact operation tested.
+    validations:
+      required: true

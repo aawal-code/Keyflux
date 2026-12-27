@@ -8,7 +8,7 @@ use std::{
 
 use anyhow::{Result, ensure};
 use hidapi::HidApi;
-use keystone::{
+use keyflux::{
     device,
     discovery::{self, Connection},
     runtime,
@@ -117,7 +117,7 @@ fn main() -> Result<()> {
     let weak = ui.as_weak();
     let (jobs, pending) = mpsc::channel::<Job>();
     let worker = thread::Builder::new()
-        .name("keystone-hid".into())
+        .name("keyflux-hid".into())
         .spawn(move || {
             for job in pending {
                 let result = execute(job);

@@ -45,7 +45,7 @@ impl WiredSnapshot {
 pub fn read_wired() -> Result<WiredSnapshot> {
     let _lease = Lease::Hardware
         .try_acquire()?
-        .context("Another Keystone device query is in progress")?;
+        .context("Another Keyflux device query is in progress")?;
     let api = HidApi::new()?;
     let collections = discovery::inspect(&api, false);
     let collection = select_collection(&collections, Connection::Wired)?;
@@ -73,7 +73,7 @@ pub fn read_wired() -> Result<WiredSnapshot> {
 pub fn read_receiver() -> Result<Vec<u8>> {
     let _lease = Lease::Hardware
         .try_acquire()?
-        .context("Another Keystone device query is in progress")?;
+        .context("Another Keyflux device query is in progress")?;
     let api = HidApi::new()?;
     let collections = discovery::inspect(&api, false);
     let collection = select_collection(&collections, Connection::Receiver)?;

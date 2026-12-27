@@ -1,3 +1,7 @@
 /target/
 /backups/
 /dist/
+/.env
+/.env.*
+*.pcap
+*.pcapng

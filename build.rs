@@ -3,5 +3,5 @@ fn main() {
         "ui/device.slint",
         slint_build::CompilerConfiguration::new().with_style("fluent".into()),
     )
-    .expect("compile Keystone desktop UI");
+    .expect("compile Keyflux desktop UI");
 }
