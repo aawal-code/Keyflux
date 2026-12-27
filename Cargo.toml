@@ -1,0 +1,16 @@
+[package]
+name = "keystone"
+version = "0.1.0"
+edition = "2024"
+default-run = "keystone"
+
+[dependencies]
+anyhow = "1.0.105"
+hidapi = { version = "2.6.7", default-features = false, features = ["windows-native"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-software", "compat-1-2"] }
+windows-sys = { version = "0.101.0", features = ["Win32_Devices_HumanInterfaceDevice", "Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Security"] }
+
+[build-dependencies]
+slint-build = "1.19.1"

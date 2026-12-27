@@ -1,0 +1,156 @@
+import { AboutSlint, Button, Palette } from "std-widgets.slint";
+
+component TransportPanel inherits Rectangle {
+    in property <color> foreground;
+    in property <color> muted;
+    in property <color> outline;
+    in property <string> title;
+    in property <string> detail;
+    in property <string> state;
+    in property <bool> can-read;
+    callback read();
+    border-width: 1px;
+    border-color: root.outline;
+    border-radius: 7px;
+    min-height: 106px;
+    HorizontalLayout {
+        padding: 17px;
+        spacing: 16px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 4px;
+            Text { text: root.title; color: root.foreground; font-size: 16px; font-weight: 650; }
+            Text { text: root.state; color: root.foreground; font-size: 14px; wrap: word-wrap; }
+            Text { text: root.detail; color: root.muted; font-size: 13px; wrap: word-wrap; }
+        }
+        VerticalLayout {
+            alignment: center;
+            Button {
+                text: "Read configuration";
+                enabled: root.can-read;
+                clicked => { root.read(); }
+            }
+        }
+    }
+}
+
+export component DeviceWindow inherits Window {
+    title: "Keystone";
+    preferred-width: 800px;
+    preferred-height: 580px;
+    min-width: 660px;
+    min-height: 520px;
+    default-font-family: "Segoe UI";
+    background: root.dark ? #16181b : #f8f9fb;
+
+    in-out property <bool> dark: true;
+    private property <bool> show-about;
+    in property <bool> busy;
+    in property <bool> wired-ready;
+    in property <bool> receiver-ready;
+    in property <string> wired-state: "Scanning for USB interfaces…";
+    in property <string> receiver-state: "Scanning for USB interfaces…";
+    in property <string> status: "Looking for connected devices.";
+    private property <color> foreground: root.dark ? #f1f3f5 : #15191e;
+    private property <color> muted: root.dark ? #adb5bd : #4d5863;
+    private property <color> outline: root.dark ? #383e45 : #c9d0d8;
+    private property <color> panel: root.dark ? #1d2024 : #ffffff;
+    private property <color> accent: root.dark ? #9ac9ed : #235d91;
+    callback refresh();
+    callback probe-wired();
+    callback probe-receiver();
+    callback backup();
+    callback apply-theme();
+    apply-theme => {
+        Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light;
+    }
+
+    VerticalLayout {
+        padding-left: 30px;
+        padding-right: 30px;
+        padding-top: 22px;
+        padding-bottom: 22px;
+        spacing: 14px;
+
+        HorizontalLayout {
+            alignment: space-between;
+            Text { text: "Keystone"; color: root.accent; font-size: 18px; font-weight: 700; vertical-alignment: center; }
+            HorizontalLayout {
+                spacing: 12px;
+                Button {
+                    text: root.dark ? "Light theme" : "Dark theme";
+                    clicked => {
+                        root.dark = !root.dark;
+                        root.apply-theme();
+                    }
+                }
+                Button {
+                    text: root.show-about ? "Device" : "About";
+                    clicked => { root.show-about = !root.show-about; }
+                }
+            }
+        }
+        if root.show-about: VerticalLayout {
+            spacing: 8px;
+            alignment: start;
+            Text { text: "About Keystone"; color: root.foreground; font-size: 28px; font-weight: 700; }
+            Text { text: "Read-only diagnostics for the AULA F75"; color: root.muted; font-size: 15px; }
+            AboutSlint {}
+        }
+        if !root.show-about: VerticalLayout {
+        spacing: 14px;
+        HorizontalLayout {
+            alignment: space-between;
+            VerticalLayout {
+                spacing: 2px;
+                Text { text: "Device"; color: root.foreground; font-size: 28px; font-weight: 700; }
+                Text { text: "AULA F75"; color: root.muted; font-size: 15px; }
+            }
+            VerticalLayout {
+                alignment: center;
+                Button { text: "Refresh devices"; enabled: !root.busy; clicked => { root.refresh(); } }
+            }
+        }
+
+        TransportPanel {
+            background: root.panel;
+            foreground: root.foreground; muted: root.muted; outline: root.outline;
+            title: "Wired USB"; detail: "Read the model, lighting and both key layers.";
+            state: root.wired-state; can-read: root.wired-ready && !root.busy;
+            read => { root.probe-wired(); }
+        }
+        TransportPanel {
+            background: root.panel;
+            foreground: root.foreground; muted: root.muted; outline: root.outline;
+            title: "2.4 GHz receiver"; detail: "Reads settings while the keyboard is linked to the receiver.";
+            state: root.receiver-state; can-read: root.receiver-ready && !root.busy;
+            read => { root.probe-receiver(); }
+        }
+        HorizontalLayout {
+            spacing: 14px;
+            Button {
+                text: "Save wired backup";
+                horizontal-stretch: 0;
+                enabled: root.wired-ready && !root.busy;
+                clicked => { root.backup(); }
+            }
+            Text {
+                text: "Connect the keyboard by USB to save all five readable banks.";
+                color: root.muted; font-size: 13px; vertical-alignment: center; wrap: word-wrap;
+                horizontal-stretch: 1;
+            }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            Text {
+                y: 0;
+                width: parent.width;
+                text: root.status;
+                color: root.foreground;
+                font-size: 14px;
+                wrap: word-wrap;
+            }
+        }
+        }
+    }
+}
