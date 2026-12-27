@@ -22,7 +22,7 @@ enum Job {
     Refresh,
     ReadWired,
     ReadReceiver,
-    Backup,
+    Backup(Connection),
 }
 
 enum Outcome {
@@ -61,13 +61,22 @@ fn execute(job: Job) -> Result<Outcome> {
                 settings[10]
             )))
         }
-        Job::Backup => {
+        Job::Backup(connection) => {
             let folder = runtime::app_data()?.join("Backups");
             let timestamp = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis();
-            let path = folder.join(format!("F75-{timestamp}.json"));
-            let snapshot = device::read_wired()?;
             std::fs::create_dir_all(&folder)?;
-            snapshot.save(&path)?;
+            let path = match connection {
+                Connection::Wired => {
+                    let path = folder.join(format!("F75-wired-{timestamp}.json"));
+                    device::read_wired()?.save(&path)?;
+                    path
+                }
+                Connection::Receiver => {
+                    let path = folder.join(format!("F75-receiver-{timestamp}.json"));
+                    device::read_receiver_snapshot()?.save(&path)?;
+                    path
+                }
+            };
             Ok(Outcome::Status(format!(
                 "Backup saved to {}",
                 path.display()
@@ -99,7 +108,7 @@ fn submit(ui: &DeviceWindow, jobs: &mpsc::Sender<Job>, job: Job) {
                     Job::Refresh => "Scanning connected HID devices…",
                     Job::ReadWired => "Reading wired configuration…",
                     Job::ReadReceiver => "Waiting for the keyboard to respond…",
-                    Job::Backup => "Reading the keyboard and saving a backup…",
+                    Job::Backup(_) => "Reading the keyboard and saving a backup…",
                 }
                 .into(),
             );
@@ -152,7 +161,8 @@ fn main() -> Result<()> {
     ui.on_refresh(callback(Job::Refresh));
     ui.on_probe_wired(callback(Job::ReadWired));
     ui.on_probe_receiver(callback(Job::ReadReceiver));
-    ui.on_backup(callback(Job::Backup));
+    ui.on_backup_wired(callback(Job::Backup(Connection::Wired)));
+    ui.on_backup_receiver(callback(Job::Backup(Connection::Receiver)));
     submit(&ui, &jobs, Job::Refresh);
     let result = ui.run();
     drop(ui);

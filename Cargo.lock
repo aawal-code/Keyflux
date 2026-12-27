@@ -2125,6 +2125,7 @@ dependencies = [
  "serde_json",
  "slint",
  "slint-build",
+ "tempfile",
  "windows-sys 0.101.0",
 ]
 

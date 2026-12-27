@@ -4,4 +4,6 @@
 
 The Slint window owns presentation state. The desktop sends one job at a time to a dedicated worker and receives results on the UI event loop. The worker waits on a channel between commands. It joins when the window exits. Updates currently happen on initial discovery and explicit refresh. Per-user file locks enforce one desktop instance and one active device query across the CLI and desktop.
 
+The wired version 1 snapshot retains the original five-bank JSON shape. The receiver snapshot records the transport, receiver USB revision, and the exact settings and palette payloads returned. Both writers flush a temporary sibling file before publishing it at a new path without overwriting an existing backup.
+
 Keep later input capture, Windows actions, audio analysis, and frame rendering separate from the HID transport. Route device commands through one writer. A lighting frame stream may coalesce obsolete frames. Configuration transactions need ordered execution and a fresh backup.

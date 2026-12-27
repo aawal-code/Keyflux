@@ -9,6 +9,7 @@ component TransportPanel inherits Rectangle {
     in property <string> state;
     in property <bool> can-read;
     callback read();
+    callback save-backup();
     border-width: 1px;
     border-color: root.outline;
     border-radius: 7px;
@@ -25,10 +26,16 @@ component TransportPanel inherits Rectangle {
         }
         VerticalLayout {
             alignment: center;
+            spacing: 6px;
             Button {
                 text: "Read configuration";
                 enabled: root.can-read;
                 clicked => { root.read(); }
+            }
+            Button {
+                text: "Save backup";
+                enabled: root.can-read;
+                clicked => { root.save-backup(); }
             }
         }
     }
@@ -59,7 +66,8 @@ export component DeviceWindow inherits Window {
     callback refresh();
     callback probe-wired();
     callback probe-receiver();
-    callback backup();
+    callback backup-wired();
+    callback backup-receiver();
     callback apply-theme();
     apply-theme => {
         Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light;
@@ -115,30 +123,18 @@ export component DeviceWindow inherits Window {
         TransportPanel {
             background: root.panel;
             foreground: root.foreground; muted: root.muted; outline: root.outline;
-            title: "Wired USB"; detail: "Read the model, lighting and both key layers.";
+            title: "Wired USB"; detail: "Save all five configuration banks, including both key layers.";
             state: root.wired-state; can-read: root.wired-ready && !root.busy;
             read => { root.probe-wired(); }
+            save-backup => { root.backup-wired(); }
         }
         TransportPanel {
             background: root.panel;
             foreground: root.foreground; muted: root.muted; outline: root.outline;
-            title: "2.4 GHz receiver"; detail: "Reads settings while the keyboard is linked to the receiver.";
+            title: "2.4 GHz receiver"; detail: "Save settings and the lighting palette while the keyboard is linked.";
             state: root.receiver-state; can-read: root.receiver-ready && !root.busy;
             read => { root.probe-receiver(); }
-        }
-        HorizontalLayout {
-            spacing: 14px;
-            Button {
-                text: "Save wired backup";
-                horizontal-stretch: 0;
-                enabled: root.wired-ready && !root.busy;
-                clicked => { root.backup(); }
-            }
-            Text {
-                text: "Connect the keyboard by USB to save all five readable banks.";
-                color: root.muted; font-size: 13px; vertical-alignment: center; wrap: word-wrap;
-                horizontal-stretch: 1;
-            }
+            save-backup => { root.backup-receiver(); }
         }
         Rectangle {
             vertical-stretch: 1;

@@ -18,6 +18,19 @@ fn run() -> Result<()> {
         [command, option] if command == "inspect" && option == "--descriptors" => inspect(true),
         [command] if command == "probe-wired" => probe_wired(None),
         [command, path] if command == "backup-wired" => probe_wired(Some(Path::new(path))),
+        [command, path] if command == "backup-receiver" => {
+            let snapshot = device::read_receiver_snapshot()?;
+            for (name, payload) in &snapshot.banks {
+                println!("Receiver {name}: {} bytes validated", payload.len());
+            }
+            let destination = Path::new(path);
+            snapshot.save(destination)?;
+            println!(
+                "Receiver configuration backup saved to {}",
+                destination.display()
+            );
+            Ok(())
+        }
         [command] if command == "probe-receiver" => {
             let settings = device::read_receiver()?;
             println!(
@@ -29,7 +42,7 @@ fn run() -> Result<()> {
         }
         [] => {
             println!(
-                "Keyflux HID diagnostics\n\n  inspect [--descriptors]\n  probe-wired\n  probe-receiver\n  backup-wired <new-file.json>"
+                "Keyflux HID diagnostics\n\n  inspect [--descriptors]\n  probe-wired\n  probe-receiver\n  backup-wired <new-file.json>\n  backup-receiver <new-file.json>"
             );
             Ok(())
         }

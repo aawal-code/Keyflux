@@ -40,9 +40,10 @@ The initial diagnostic implementation has been tested against a physical standar
 | Wired reading of all five configuration banks | Hardware-verified |
 | Original configuration backup | Verified |
 | 2.4 GHz configuration settings read | Hardware-verified |
+| 2.4 GHz settings and palette backup | Hardware-verified |
 | Windows x64 desktop diagnostics and CLI | Implemented |
 | Per-user installation and uninstallation | Verified |
-| Formatting, Clippy and automated tests | Passed; 4 tests reported |
+| Formatting, Clippy and automated tests | See [verification notes](docs/VERIFICATION.md) |
 
 The Phase 0 verification did not change the keyboard's configuration.
 See [verification notes](docs/VERIFICATION.md) for the physical hardware and automated checks.
@@ -102,7 +103,7 @@ Sensitivity, brightness, response, smoothing and refresh rate will be configurab
 | :--- | :--- |
 | AULA F75 — Windows 11 x64 | Primary target |
 | Wired USB | Read-only diagnostics verified |
-| 2.4 GHz wireless receiver | Settings read verified |
+| 2.4 GHz wireless receiver | Settings and palette reads verified |
 | Bluetooth | Not a primary target; configuration unverified |
 | F75 Pro, F75 Max and other AULA models | Not verified |
 | Other operating systems | Not currently targeted |
@@ -128,6 +129,7 @@ cargo run --locked -- probe-wired
 cargo run --locked -- probe-receiver
 New-Item -ItemType Directory -Path backups -Force
 cargo run --locked -- backup-wired backups/f75-original.json
+cargo run --locked -- backup-receiver backups/f75-receiver.json
 ```
 
 To build the per-user diagnostics installer, run `installer/build.ps1` with Inno Setup 6.7.3. The desktop backup action saves a local copy under `%LOCALAPPDATA%\Keyflux\Backups`.
@@ -160,7 +162,7 @@ Protocol research draws on public interoperability work, including [Aula-Manager
 ## Roadmap
 
 - [x] **Phase 0** — Hardware research, device identification, read-only diagnostics and backups
-- [ ] **Phase 1** — Safe device communication, validated configuration reads, and backups
+- [x] **Phase 1** — Safe device communication, validated configuration reads, and backups
 - [ ] **Phase 2** — Native desktop interface and design system
 - [ ] **Phase 3** — Keyboard remapping and supported FN layers
 - [ ] **Phase 4** — RGB control and live animation engine

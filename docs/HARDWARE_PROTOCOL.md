@@ -22,6 +22,8 @@ Wired read selectors use the eight-byte header `06 cmd target 00 01 00 lengthLo 
 
 Marked regions end or contain `5A A5` at the listed payload offset. The receiver settings read starts with `13 44 01 00 00`. The reply has ten indexed packets with a payload length of 14 bytes for the first nine packets and two bytes in the last. Byte 19 is the low byte of the sum of bytes 0 through 18. The assembled settings marker matches the wired marker.
 
+The receiver palette read starts with `13 49 01 00 00`. The tested board returned 35 checksummed, sequential packets with 14 data bytes each. Its 490-byte palette read does not include the wired bank's marker at offset 506. Store the returned bytes as-is. [Comparison with receiver read and write lengths](https://github.com/Klorenn/TeclaAPP/blob/main/docs/protocolo-receptor-escritura.md)
+
 The report descriptor data from `inspect --descriptors` is reconstructed by HIDAPI from Windows metadata. An exact copy of the USB descriptor would require a USB capture. The local reconstructed descriptors are saved in the ignored `backups` directory.
 
 ## Research references

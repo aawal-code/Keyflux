@@ -1,7 +1,7 @@
-use std::{collections::BTreeMap, fs::OpenOptions, io::Write, path::Path};
+use std::{collections::BTreeMap, fs::File, path::Path};
 
-use anyhow::{Context, Result, bail, ensure};
-use hidapi::HidApi;
+use anyhow::{Context, Result, ensure};
+use hidapi::{HidApi, HidDevice};
 use serde::Serialize;
 
 use crate::{
@@ -24,32 +24,47 @@ impl WiredSnapshot {
     }
 
     pub fn save(&self, destination: &Path) -> Result<()> {
-        let serialized = serde_json::to_vec_pretty(self)?;
-        let mut output = OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(destination)
-            .with_context(|| format!("Creating {}", destination.display()))?;
-        let result = output
-            .write_all(&serialized)
-            .and_then(|()| output.sync_all());
-        drop(output);
-        if let Err(error) = result {
-            let cleanup = std::fs::remove_file(destination);
-            bail!("Backup could not be saved: {error}. Incomplete file cleanup: {cleanup:?}");
-        }
-        Ok(())
+        save_snapshot(self, destination)
     }
 }
 
+#[derive(Serialize)]
+pub struct ReceiverSnapshot {
+    schema_version: u8,
+    transport: Connection,
+    receiver_usb_release: u16,
+    pub banks: BTreeMap<&'static str, Vec<u8>>,
+}
+
+impl ReceiverSnapshot {
+    pub fn save(&self, destination: &Path) -> Result<()> {
+        save_snapshot(self, destination)
+    }
+}
+
+fn save_snapshot(snapshot: &impl Serialize, destination: &Path) -> Result<()> {
+    let directory = destination
+        .parent()
+        .filter(|path| !path.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let mut pending = tempfile::Builder::new()
+        .prefix(".keyflux-")
+        .tempfile_in(directory)
+        .context("Creating temporary backup file")?;
+    serde_json::to_writer_pretty(pending.as_file_mut(), snapshot)?;
+    pending
+        .as_file()
+        .sync_all()
+        .context("Flushing backup file")?;
+    pending
+        .persist_noclobber(destination)
+        .map_err(|failure| failure.error)
+        .with_context(|| format!("Saving backup to {}", destination.display()))?;
+    Ok(())
+}
+
 pub fn read_wired() -> Result<WiredSnapshot> {
-    let _lease = Lease::Hardware
-        .try_acquire()?
-        .context("Another Keyflux device query is in progress")?;
-    let api = HidApi::new()?;
-    let collections = discovery::inspect(&api, false);
-    let collection = select_collection(&collections, Connection::Wired)?;
-    let device = api.open_path(&collection.path)?;
+    let (_lease, device, usb_release) = open_configuration(Connection::Wired)?;
     let mut transport = protocol::HidTransport::new(device);
     let identity = protocol::read(&mut transport, protocol::Region::Identity)?;
     ensure!(
@@ -65,20 +80,39 @@ pub fn read_wired() -> Result<WiredSnapshot> {
     Ok(WiredSnapshot {
         schema_version: 1,
         model_identity: protocol::STANDARD_IDENTITY,
-        usb_release: collection.usb_release,
+        usb_release,
         banks,
     })
 }
 
 pub fn read_receiver() -> Result<Vec<u8>> {
-    let _lease = Lease::Hardware
+    let (_lease, device, _) = open_configuration(Connection::Receiver)?;
+    receiver::read(&device, receiver::Bank::Settings)
+}
+
+pub fn read_receiver_snapshot() -> Result<ReceiverSnapshot> {
+    let (_lease, device, receiver_usb_release) = open_configuration(Connection::Receiver)?;
+    let settings =
+        receiver::read(&device, receiver::Bank::Settings).context("Reading receiver settings")?;
+    let palette =
+        receiver::read(&device, receiver::Bank::Palette).context("Reading receiver palette")?;
+    Ok(ReceiverSnapshot {
+        schema_version: 1,
+        transport: Connection::Receiver,
+        receiver_usb_release,
+        banks: BTreeMap::from([("settings", settings), ("palette", palette)]),
+    })
+}
+
+fn open_configuration(connection: Connection) -> Result<(File, HidDevice, u16)> {
+    let lease = Lease::Hardware
         .try_acquire()?
         .context("Another Keyflux device query is in progress")?;
     let api = HidApi::new()?;
     let collections = discovery::inspect(&api, false);
-    let collection = select_collection(&collections, Connection::Receiver)?;
+    let collection = select_collection(&collections, connection)?;
     let device = api.open_path(&collection.path)?;
-    receiver::settings(&device)
+    Ok((lease, device, collection.usb_release))
 }
 
 fn select_collection(collections: &[Collection], connection: Connection) -> Result<&Collection> {
@@ -93,4 +127,21 @@ fn select_collection(collections: &[Collection], connection: Connection) -> Resu
         "Multiple {connection:?} configuration collections matched. Connect one compatible keyboard or receiver."
     );
     Ok(collection)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn snapshot_is_complete_and_refuses_to_replace_an_existing_backup() {
+        let directory = tempfile::tempdir().unwrap();
+        let file = directory.path().join("snapshot.json");
+        let original = serde_json::json!({"schema_version": 1, "banks": {"settings": [1, 2]}});
+        save_snapshot(&original, &file).unwrap();
+        assert!(save_snapshot(&serde_json::json!({"different": true}), &file).is_err());
+        let stored: serde_json::Value = serde_json::from_reader(File::open(file).unwrap()).unwrap();
+        assert_eq!(original, stored);
+        assert_eq!(std::fs::read_dir(directory.path()).unwrap().count(), 1);
+    }
 }
