@@ -25,16 +25,35 @@ impl Lease {
         };
         let directory = app_data()?;
         fs::create_dir_all(&directory)?;
-        let file = OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .open(directory.join(filename))?;
-        match file.try_lock() {
-            Ok(()) => Ok(Some(file)),
-            Err(TryLockError::WouldBlock) => Ok(None),
-            Err(TryLockError::Error(error)) => Err(error.into()),
-        }
+        try_lock(&directory.join(filename))
+    }
+}
+
+fn try_lock(path: &std::path::Path) -> Result<Option<File>> {
+    let file = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(path)?;
+    match file.try_lock() {
+        Ok(()) => Ok(Some(file)),
+        Err(TryLockError::WouldBlock) => Ok(None),
+        Err(TryLockError::Error(error)) => Err(error.into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn independent_handles_cannot_hold_the_same_hardware_lease() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("hardware.lock");
+        let owner = try_lock(&path).unwrap().unwrap();
+        assert!(try_lock(&path).unwrap().is_none());
+        drop(owner);
+        assert!(try_lock(&path).unwrap().is_some());
     }
 }

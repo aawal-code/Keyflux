@@ -4,6 +4,8 @@
 
 - Added receiver backups containing the settings and the 490-byte palette returned by the tested F75.
 - Wired and receiver backups now publish a fully written JSON file and refuse to replace an existing backup.
+- Verified a wired effect 11 brightness change from 9 to 8 and restoration to 9 on the physical F75. All five banks matched the pre-write backup after restoration.
+- Added a serialized settings write engine with backup, exact read-back, and bounded recovery.
 
 ## 0.1.0
 

@@ -6,11 +6,12 @@ use serde::Serialize;
 
 use crate::{
     discovery::{self, Collection, Connection},
+    feature_io::WiredIo,
     protocol, receiver,
     runtime::Lease,
 };
 
-#[derive(Serialize)]
+#[derive(Debug, PartialEq, Eq, Serialize)]
 pub struct WiredSnapshot {
     schema_version: u8,
     pub model_identity: [u8; 6],
@@ -66,14 +67,26 @@ fn save_snapshot(snapshot: &impl Serialize, destination: &Path) -> Result<()> {
 pub fn read_wired() -> Result<WiredSnapshot> {
     let (_lease, device, usb_release) = open_configuration(Connection::Wired)?;
     let mut transport = protocol::HidTransport::new(device);
-    let identity = protocol::read(&mut transport, protocol::Region::Identity)?;
+    wired_snapshot(&mut transport, usb_release)
+}
+
+pub(crate) fn ensure_standard(transport: &mut impl protocol::FeatureTransport) -> Result<()> {
+    let identity = protocol::read(transport, protocol::Region::Identity)?;
     ensure!(
         identity == protocol::STANDARD_IDENTITY,
         "Unrecognized model identity {identity:02x?}"
     );
+    Ok(())
+}
+
+pub(crate) fn wired_snapshot(
+    transport: &mut impl protocol::FeatureTransport,
+    usb_release: u16,
+) -> Result<WiredSnapshot> {
+    ensure_standard(transport)?;
     let mut banks = BTreeMap::new();
     for region in protocol::CONFIGURATION_REGIONS {
-        let payload = protocol::read(&mut transport, region)
+        let payload = protocol::read(transport, region)
             .with_context(|| format!("Reading {}", region.name()))?;
         banks.insert(region.name(), payload);
     }
@@ -104,10 +117,23 @@ pub fn read_receiver_snapshot() -> Result<ReceiverSnapshot> {
     })
 }
 
-fn open_configuration(connection: Connection) -> Result<(File, HidDevice, u16)> {
-    let lease = Lease::Hardware
+pub(crate) fn open_wired_session() -> Result<(File, WiredIo, u16)> {
+    let lease = hardware_lease()?;
+    let api = HidApi::new()?;
+    let collections = discovery::inspect(&api, false);
+    let collection = select_collection(&collections, Connection::Wired)?;
+    let device = WiredIo::open(&collection.path)?;
+    Ok((lease, device, collection.usb_release))
+}
+
+fn hardware_lease() -> Result<File> {
+    Lease::Hardware
         .try_acquire()?
-        .context("Another Keyflux device query is in progress")?;
+        .context("Another Keyflux hardware operation is in progress")
+}
+
+fn open_configuration(connection: Connection) -> Result<(File, HidDevice, u16)> {
+    let lease = hardware_lease()?;
     let api = HidApi::new()?;
     let collections = discovery::inspect(&api, false);
     let collection = select_collection(&collections, connection)?;

@@ -9,6 +9,12 @@
 
 Windows exposed eight wired and seven receiver top-level HID collections. Several wired vendor collections share the same usage. The collection with 6-byte feature report `05` is outside Keyflux's allowlist. USB bcdDevice is a USB descriptor revision. A user-facing firmware version has not been verified.
 
+## Wired brightness write scope
+
+The write engine requires the observed USB collection and report shape, USB revision `0x1100`, the full six-byte standard F75 identity, and active effect 11. The encoder accepts a brightness value from 0 through 9. It changes only settings payload offset 78 within the 128-byte page. The resulting feature report starts with `06 04 00 00 01 00 80 00`, retains the marker at payload offsets 126–127, and is padded to 520 bytes. Read-back requests use `0x84`. [Settings layout and brightness source](https://github.com/Dahuum/aula-studio/blob/main/docs/PROTOCOL.md), [Framing and capture references](https://github.com/releasium/f75-studio/blob/main/docs/protocol/aula-f75.md)
+
+Windows feature requests in this path use overlapped I/O. After a one-second wait, Keyflux requests cancellation and waits for the outstanding operation to complete before touching its buffers or issuing another request. A timeout can occur after the keyboard accepted a write, so recovery checks live state. [Windows overlapped timeout](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-getoverlappedresultex), [Windows I/O cancellation semantics](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-cancelioex)
+
 Wired read selectors use the eight-byte header `06 cmd target 00 01 00 lengthLo lengthHi` and zero padding. A feature GET follows the read selector. The response must echo the header. The attached board returned identity `03 00 00 00 00 CD`.
 
 | Read | Command | Target | Payload bytes | Marker offset |

@@ -14,6 +14,8 @@
 - The renamed Device window saved a receiver backup with both banks under the local Keyflux data directory. The CLI saved a separate backup in the ignored workspace backup directory.
 - In wired mode, the Device window and CLI each saved a fresh five-bank snapshot. All five banks matched the original snapshot byte-for-byte. The original backup file's SHA-256 was unchanged.
 - Backup serialization tests verify that an existing file survives a second save attempt and that the temporary file is cleaned up.
+- After owner approval, the physical standard F75 reported USB revision `0x1100`, model identity `03 00 00 00 00 CD`, and effect 11 at brightness 9. The hardware engine wrote 8, verified the settings page, restored 9, and verified all five banks. An independent CLI read produced a snapshot identical to the fresh pre-write backup. The original Phase 0 backup was unchanged.
+- Simulated transactions cover invalid and stale requests, timeout before and after device acceptance, interrupted transfers, and disconnection after submission. A Windows file-lock test verifies that a second handle cannot acquire the same lease. The physical test used a stable USB connection.
 
 ## Automated
 

@@ -2,11 +2,78 @@ use std::{thread, time::Duration};
 
 use anyhow::{Context, Result, ensure};
 
-const REPORT_BYTES: usize = 520;
+pub(crate) const REPORT_BYTES: usize = 520;
 const REPORT_ID: u8 = 6;
 const HEADER_BYTES: usize = 8;
 const MARKER: [u8; 2] = [0x5a, 0xa5];
 pub const STANDARD_IDENTITY: [u8; 6] = [3, 0, 0, 0, 0, 0xcd];
+pub(crate) const VERIFIED_USB_RELEASE: u16 = 0x1100;
+pub(crate) const VERIFIED_EFFECT: u8 = 11;
+const EFFECT_OFFSET: usize = 10;
+const BRIGHTNESS_OFFSET: usize = 56 + 2 * VERIFIED_EFFECT as usize;
+const SETTINGS_BYTES: usize = 128;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct SettingsPage([u8; SETTINGS_BYTES]);
+
+impl SettingsPage {
+    pub(crate) fn parse(bytes: &[u8]) -> Result<Self> {
+        let bytes: [u8; SETTINGS_BYTES] = bytes
+            .try_into()
+            .context("Unexpected settings page length")?;
+        ensure!(bytes[126..] == MARKER, "Missing settings page marker");
+        Ok(Self(bytes))
+    }
+
+    pub(crate) fn effect(&self) -> u8 {
+        self.0[EFFECT_OFFSET]
+    }
+
+    pub(crate) fn brightness(&self) -> Option<u8> {
+        let effect = self.effect();
+        if !(1..=18).contains(&effect) {
+            return None;
+        }
+        let brightness = self.0[56 + 2 * usize::from(effect)];
+        (brightness <= 9).then_some(brightness)
+    }
+
+    pub(crate) fn with_brightness(&self, value: u8) -> Result<Self> {
+        ensure!(
+            self.effect() == VERIFIED_EFFECT,
+            "Brightness writes are enabled only for effect {VERIFIED_EFFECT}"
+        );
+        ensure!(
+            self.brightness().is_some() && value <= 9,
+            "Brightness must be in the range 0–9"
+        );
+        let mut next = self.clone();
+        next.0[BRIGHTNESS_OFFSET] = value;
+        Ok(next)
+    }
+}
+
+pub(crate) struct SettingsWrite([u8; REPORT_BYTES]);
+
+impl SettingsWrite {
+    pub(crate) fn brightness(before: &SettingsPage, after: &SettingsPage) -> Result<Self> {
+        let target = after
+            .brightness()
+            .context("Invalid brightness in requested settings")?;
+        ensure!(
+            before != after && before.with_brightness(target)? == *after,
+            "Only the active effect brightness may change"
+        );
+        let mut packet = [0; REPORT_BYTES];
+        packet[..HEADER_BYTES].copy_from_slice(&[REPORT_ID, 0x04, 0, 0, 1, 0, 0x80, 0]);
+        packet[HEADER_BYTES..HEADER_BYTES + SETTINGS_BYTES].copy_from_slice(&after.0);
+        Ok(Self(packet))
+    }
+
+    pub(crate) fn bytes(&self) -> &[u8; REPORT_BYTES] {
+        &self.0
+    }
+}
 
 #[derive(Debug, Clone, Copy)]
 pub enum Region {

@@ -28,7 +28,7 @@ Keyflux is hardware-first. Native functionality should remain native; features b
 No account. No cloud dependency. No telemetry by design.
 
 > [!IMPORTANT]
-> **Keyflux is in early development.** Phase 0 has produced a read-only Windows diagnostic application. The complete control center and configuration-writing features are not yet available. Do not install an early build expecting a finished keyboard configurator.
+> **Keyflux is in early development.** The Windows diagnostics app reads wired and receiver configuration. The first verified persistent operation adjusts brightness for wired effect 11 on the detected standard F75 revision.
 
 ## What works today
 
@@ -41,6 +41,7 @@ The initial diagnostic implementation has been tested against a physical standar
 | Original configuration backup | Verified |
 | 2.4 GHz configuration settings read | Hardware-verified |
 | 2.4 GHz settings and palette backup | Hardware-verified |
+| Wired brightness change and restoration | Hardware-verified for effect 11 and USB revision `0x1100` |
 | Windows x64 desktop diagnostics and CLI | Implemented |
 | Per-user installation and uninstallation | Verified |
 | Formatting, Clippy and automated tests | See [verification notes](docs/VERIFICATION.md) |
@@ -56,7 +57,7 @@ The following is the intended product scope. Features marked **Planned** are not
 | :--- | :--- | :--- |
 | Keyboard | Per-key remapping, base and FN layers, shortcuts, key locks and input testing | Planned |
 | Rotary encoder | Contextual knob actions, scrolling, zoom, per-app volume, shortcuts and automation | Planned |
-| Lighting | Firmware effects, per-key RGB, zones, palettes and live animations | Planned |
+| Lighting | Firmware effects, per-key RGB, zones, palettes and live animations | Partial: wired brightness for effect 11 |
 | Audio | Real-time system audio analysis and music-reactive lighting | Planned |
 | Macros | Keyboard and mouse sequences, delays, repeats and cancellation | Planned |
 | Profiles | Manual and application-aware settings, mappings and lighting | Planned |
@@ -116,7 +117,7 @@ There is no public stable release yet.
 
 When public builds become available, they will be distributed through the [GitHub Releases](https://github.com/aawal-code/Keyflux/releases) page.
 
-Early diagnostic installers may be unsigned. Review the release notes and source provenance before running a build. The initial diagnostic application is read-only; configuration-writing features will be introduced only after validation.
+Early diagnostic installers may be unsigned. Review the release notes and source provenance before running a build. See [hardware safety](docs/HARDWARE_SAFETY.md) for the write allowlist and recovery steps.
 
 ### Build from source
 
@@ -162,7 +163,7 @@ Protocol research draws on public interoperability work, including [Aula-Manager
 ## Roadmap
 
 - [x] **Phase 0** — Hardware research, device identification, read-only diagnostics and backups
-- [x] **Phase 1** — Safe device communication, validated configuration reads, and backups
+- [x] **Phase 1** — Validated configuration reads and backups, reversible wired brightness writes
 - [ ] **Phase 2** — Native desktop interface and design system
 - [ ] **Phase 3** — Keyboard remapping and supported FN layers
 - [ ] **Phase 4** — RGB control and live animation engine
